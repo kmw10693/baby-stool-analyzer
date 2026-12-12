@@ -68,31 +68,50 @@ export function evaluate(
     assessment.color === "bright_red" ||
     assessment.color === "dark_red";
   if (looksRed) {
+    const large = assessment.approxAmount === "large";
     hits.push({
       id: "red_blood",
-      severity: assessment.approxAmount === "large" ? "urgent" : "call_doctor",
-      message:
-        "대변에 붉은 피로 보이는 것이 섞여 있습니다. 소아과의 확인이 필요합니다.",
+      severity: large ? "urgent" : "call_doctor",
+      message: large
+        ? "대변에 붉은 피로 보이는 것이 많이 섞여 있습니다. 바로 진료가 필요합니다."
+        : "대변에 붉은 피로 보이는 것이 섞여 있습니다. 소아과의 확인이 필요합니다.",
     });
   }
 
   if (findings.has("black_tarry_appearance")) {
-    const large =
-      assessment.approxAmount === "moderate" ||
-      assessment.approxAmount === "large";
-    hits.push({
-      id: "black_tarry",
-      severity: large ? "urgent" : "call_doctor",
-      message:
-        "검고 끈적한 타르 같은 변은 소화관 출혈의 신호일 수 있습니다. 소아과 또는 응급 진료가 필요합니다.",
-    });
+    // Meconium is black, sticky and tar-like by its nature, so in the first
+    // days of life this finding describes the expected newborn stool rather
+    // than melena. The age gate has to sit here too, not only on the plain
+    // "black" branch below, or every newborn's first nappy reads as urgent.
+    if (age !== undefined && age <= MECONIUM_MAX_AGE_DAYS) {
+      // "monitor", not "info": the age comes from a date the parent typed
+      // without seeing it, and a wrong birth date here must not turn melena
+      // into "nothing notable". Meconium is still named first so a real
+      // newborn's parent is not frightened.
+      hits.push({
+        id: "black_meconium_context",
+        severity: "monitor",
+        message:
+          "생후 초기의 검고 끈적한 변은 태변일 수 있습니다. 생년월일이 맞는지 확인해 주세요. 생후 4일이 지나도 계속 검거나, 변이 묽어진 뒤 다시 검어지면 소아과에 문의하세요.",
+      });
+    } else {
+      const large =
+        assessment.approxAmount === "moderate" ||
+        assessment.approxAmount === "large";
+      hits.push({
+        id: "black_tarry",
+        severity: large ? "urgent" : "call_doctor",
+        message:
+          "검고 끈적한 타르 같은 변은 소화관 출혈의 신호일 수 있습니다. 소아과 또는 응급 진료가 필요합니다.",
+      });
+    }
   } else if (assessment.color === "black") {
     if (age !== undefined && age <= MECONIUM_MAX_AGE_DAYS) {
       hits.push({
         id: "black_meconium_context",
-        severity: "info",
+        severity: "monitor",
         message:
-          "생후 초기의 검은 변은 태변일 수 있습니다. 다만 시간이 지나도 계속 검거나 끈적하면 소아과에 문의하세요.",
+          "생후 초기의 검은 변은 태변일 수 있습니다. 생년월일이 맞는지 확인해 주세요. 시간이 지나도 계속 검거나 끈적하면 소아과에 문의하세요.",
       });
     } else {
       hits.push({

@@ -13,7 +13,7 @@ const EnvSchema = z.object({
   MAX_IMAGE_DIMENSION: z.coerce.number().int().positive().default(1024),
   MAX_IMAGE_BYTES: z.coerce.number().int().positive().default(6_000_000),
   BODY_LIMIT_BYTES: z.coerce.number().int().positive().default(12_000_000),
-  CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.45),
+  CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.6),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(30),
   RATE_LIMIT_WINDOW: z.string().default("1 minute"),
   CORS_ORIGIN: z.string().default("*"),

@@ -76,13 +76,15 @@ describe("evaluate", () => {
     expect(e.severity).toBe("urgent");
   });
 
-  it("plain black stool at 2 days old -> info (meconium context)", () => {
+  it("plain black stool at 2 days old -> monitor with meconium context, never info", () => {
+    // Not "info": a mistyped birth date must not turn black stool into
+    // "nothing notable".
     const e = evaluate(
       makeAssessment({ color: "black", consistency: "pasty" }),
       ctx({ babyAgeDays: 2 }),
       config,
     );
-    expect(e.severity).toBe("info");
+    expect(e.severity).toBe("monitor");
     expect(e.hits.map((h) => h.id)).toContain("black_meconium_context");
   });
 
@@ -169,5 +171,35 @@ describe("evaluate", () => {
     );
     expect(e.needsRetake).toBe(true);
     expect(e.severity).toBe("call_doctor");
+  });
+});
+
+describe("meconium age gate on the tar-like branch", () => {
+  // Regression: meconium is black AND tar-like by nature, so it always took
+  // the black_tarry branch and never reached the age gate — every newborn's
+  // first nappy came back "urgent".
+  const meconium = makeAssessment({
+    color: "black",
+    consistency: "pasty",
+    findings: ["black_tarry_appearance"],
+    approxAmount: "moderate",
+  });
+
+  it("treats tar-like black stool in a 2-day-old as meconium, not melena", () => {
+    const e = evaluate(meconium, { locale: "ko", babyAgeDays: 2 }, config);
+    expect(e.severity).toBe("monitor");
+    expect(e.hits.map((h) => h.id)).toContain("black_meconium_context");
+    expect(e.hits.map((h) => h.id)).not.toContain("black_tarry");
+  });
+
+  it("still escalates tar-like black stool past the meconium window", () => {
+    const e = evaluate(meconium, { locale: "ko", babyAgeDays: 40 }, config);
+    expect(e.severity).toBe("urgent");
+    expect(e.hits.map((h) => h.id)).toContain("black_tarry");
+  });
+
+  it("escalates when the age is unknown", () => {
+    const e = evaluate(meconium, { locale: "ko" }, config);
+    expect(e.severity).toBe("urgent");
   });
 });

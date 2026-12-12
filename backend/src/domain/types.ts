@@ -48,6 +48,17 @@ export const AMOUNTS = [
 export type Amount = (typeof AMOUNTS)[number];
 
 export const IMAGE_QUALITIES = ["good", "fair", "poor"] as const;
+
+/** Why a photo is hard to read. Drives the spoken retake advice. */
+export const PHOTO_ISSUES = [
+  "too_dark",
+  "blurry",
+  "too_far",
+  "overexposed",
+  "color_cast",
+  "partly_hidden",
+] as const;
+export type PhotoIssue = (typeof PHOTO_ISSUES)[number];
 export type ImageQuality = (typeof IMAGE_QUALITIES)[number];
 
 export const FEEDINGS = [
@@ -130,7 +141,7 @@ export const QUALITY_LABEL_KO: Record<ImageQuality, string> = {
 
 export const SEVERITY_LABEL_KO: Record<Severity, string> = {
   info: "특이 소견 없음",
-  monitor: "지켜보기",
-  call_doctor: "소아과 상담 권장",
+  monitor: "지켜볼 점 있음",
+  call_doctor: "소아과 연락 권장",
   urgent: "즉시 진료 필요",
 };

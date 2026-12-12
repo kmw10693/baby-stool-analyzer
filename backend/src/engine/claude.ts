@@ -6,6 +6,7 @@ import {
   CONSISTENCIES,
   FINDINGS,
   IMAGE_QUALITIES,
+  PHOTO_ISSUES,
   STOOL_COLORS,
 } from "../domain/types.js";
 import { EngineError } from "../util/errors.js";
@@ -34,6 +35,7 @@ const ASSESSMENT_TOOL: Anthropic.Tool = {
       "stoolPresent",
       "imageQuality",
       "imageQualityNotes",
+      "photoIssues",
       "color",
       "colorDescription",
       "consistency",
@@ -59,6 +61,12 @@ const ASSESSMENT_TOOL: Anthropic.Tool = {
         type: "string",
         description:
           "Short note on any lighting/focus/framing/colour-cast problem. Empty string if none.",
+      },
+      photoIssues: {
+        type: "array",
+        items: { type: "string", enum: [...PHOTO_ISSUES] },
+        description:
+          "Every photo problem that makes the stool hard to judge: too_dark, blurry (motion or focus), too_far (diaper small in frame), overexposed, color_cast (tinted light), partly_hidden. Empty array if none.",
       },
       color: {
         type: "string",
@@ -110,7 +118,11 @@ export class ClaudeEngine implements AnalysisEngine {
   static fromConfig(config: Config): ClaudeEngine {
     // Anthropic() resolves ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN / an
     // `ant auth login` profile from the environment.
-    return new ClaudeEngine(new Anthropic(), config.ANALYSIS_MODEL, 2048);
+    return new ClaudeEngine(
+      new Anthropic(),
+      config.ANALYSIS_MODEL,
+      config.ANALYSIS_MAX_TOKENS,
+    );
   }
 
   async analyze(input: EngineInput) {

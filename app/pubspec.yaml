@@ -1,0 +1,40 @@
+name: baby_stool_analyzer
+description: 시각장애인 부모를 위한 영유아 대변 상태 설명 앱
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 날짜 선택기·뒤로 버튼 등 기본 위젯의 한국어 문구
+  flutter_localizations:
+    sdk: flutter
+
+  # 카메라 촬영
+  camera: ^0.11.0
+  permission_handler: ^11.3.1
+
+  # 접근성 출력: 음성 + 진동
+  flutter_tts: ^4.2.0
+  vibration: ^3.2.1
+
+  # 촬영 가이드(기울기·흔들림 감지)
+  sensors_plus: ^6.1.0
+
+  # 서버 통신 · 설정 저장
+  http: ^1.2.2
+  shared_preferences: ^2.3.3
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

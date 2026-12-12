@@ -6,6 +6,7 @@ import {
   FINDINGS,
   IMAGE_QUALITIES,
   LOCALES,
+  PHOTO_ISSUES,
   STOOL_COLORS,
 } from "./types.js";
 
@@ -28,6 +29,12 @@ export const AssessmentSchema = z
       .string()
       .describe(
         "Short note on any lighting/focus/framing/colour-cast problem. Empty string if none.",
+      ),
+    photoIssues: z
+      .array(z.enum(PHOTO_ISSUES))
+      .default([])
+      .describe(
+        "Every photo problem that makes the stool hard to judge. Empty array if none.",
       ),
     color: z
       .enum(STOOL_COLORS)

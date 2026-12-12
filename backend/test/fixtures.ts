@@ -13,6 +13,7 @@ export function makeAssessment(overrides: Partial<Assessment> = {}): Assessment 
     stoolPresent: true,
     imageQuality: "good",
     imageQualityNotes: "",
+    photoIssues: [],
     color: "yellow",
     colorDescription: "겨자색 노란색.",
     consistency: "seedy",
